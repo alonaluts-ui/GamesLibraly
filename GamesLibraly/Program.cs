@@ -60,15 +60,9 @@ namespace GamesLibraly
         static void TabulateCostPerHour()
         {
             Console.WriteLine("--- Табулювання функції ---");
-            double start = ReadDouble("Введіть початкове значення: ");
-            double end = ReadDouble("Введіть кінцеве значення: ");
-            double step = ReadDouble("Введіть крок табулювання (> 0): ");
-
-            if (step <= 0)
-            {
-                Console.WriteLine("Помилка: крок має бути більшим за нуль.");
-                return;
-            }
+            double start = ReadDouble("Введіть початкове значення (1..1000): ", 1, 1000);
+            double end = ReadDouble("Введіть кінцеве значення (1..1000): ", 1, 1000);
+            double step = ReadDouble("Введіть крок табулювання (0.1..500): ", 0.1, 500);
 
             if (start > end)
             {
@@ -135,15 +129,43 @@ namespace GamesLibraly
             Console.WriteLine($"{grandTotal,12:F2}");
         }
 
-        static double ReadDouble(string prompt)
+        static double ReadDouble(string prompt, double min, double max)
         {
             while (true)
             {
                 Console.Write(prompt);
                 string? input = Console.ReadLine();
-                if (double.TryParse(input, out double value))
-                    return value;
-                Console.WriteLine("Введіть коректне числове значення.");
+                if (!double.TryParse(input, out double value))
+                {
+                    Console.WriteLine("Помилка: введено не число. Спробуйте ще раз.");
+                    continue;
+                }
+                if (value < min || value > max)
+                {
+                    Console.WriteLine($"Помилка: значення має бути в межах від {min} до {max}.");
+                    continue;
+                }
+                return value;
+            }
+        }
+
+        static int ReadInt(string prompt, int min, int max)
+        {
+            while (true)
+            {
+                Console.Write(prompt);
+                string? input = Console.ReadLine();
+                if (!int.TryParse(input, out int value))
+                {
+                    Console.WriteLine("Помилка: введено не ціле число. Спробуйте ще раз.");
+                    continue;
+                }
+                if (value < min || value > max)
+                {
+                    Console.WriteLine($"Помилка: значення має бути в межах від {min} до {max}.");
+                    continue;
+                }
+                return value;
             }
         }
     }
