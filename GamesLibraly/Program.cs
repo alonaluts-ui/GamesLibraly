@@ -17,9 +17,10 @@ namespace GamesLibraly
 
                 switch (choice)
                 {
-                    case "1": TabulateCostPerHour(); Pause(); break;
-                    case "2": ShowGenreActivityTable(); Pause(); break;
-                    case "3": ShowAbout(); Pause(); break;
+                    case "1": RunTabulation(); Pause(); break;
+                    case "2": RunGenreTable(); Pause(); break;
+                    case "3": RunCostCalculation(); Pause(); break;
+                    case "4": ShowAbout(); Pause(); break;
                     case "0": running = false; break;
                     default:
                         Console.WriteLine("Немає такого пункту.");
@@ -35,7 +36,8 @@ namespace GamesLibraly
             Console.WriteLine("=== БІБЛІОТЕКА КОМП'ЮТЕРНИХ ІГОР (Варіант 17) ===");
             Console.WriteLine("1 — табулювання функції (вартість / година)");
             Console.WriteLine("2 — таблиця показників за жанрами та днями");
-            Console.WriteLine("3 — про програму");
+            Console.WriteLine("3 — розрахунок вартості однієї години гри");
+            Console.WriteLine("4 — про програму");
             Console.WriteLine("0 — вихід");
             Console.Write("Ваш вибір: ");
         }
@@ -57,39 +59,77 @@ namespace GamesLibraly
             Console.WriteLine("  3. Genre (Жанр — довідник): Id (int), Name (string), Description (string)");
         }
 
-        static void TabulateCostPerHour()
+        static double CalculateCostPerHour(double price, double hours)
         {
-            Console.WriteLine("--- Табулювання функції ---");
-            double start = ReadDouble("Введіть початкове значення (1..1000): ", 1, 1000);
-            double end = ReadDouble("Введіть кінцеве значення (1..1000): ", 1, 1000);
-            double step = ReadDouble("Введіть крок табулювання (0.1..500): ", 0.1, 500);
+            if (hours <= 0)
+            {
+                return 0.0;
+            }
+            return price / hours;
+        }
+
+        static void RunCostCalculation()
+        {
+            Console.WriteLine("--- Розрахунок вартості години гри ---");
+            double price = ReadDouble("Введіть вартість гри у грн (0..10000): ", 0, 10000);
+            double hours = ReadDouble("Введіть кількість награних годин (0.1..5000): ", 0.1, 5000);
+
+            double costPerHour = CalculateCostPerHour(price, hours);
+            Console.WriteLine($"Вартість однієї години гри: {costPerHour:F2} грн/год.");
+        }
+
+        static void RunTabulation()
+        {
+            Console.WriteLine("--- Табулювання функції вартості години ---");
+            double start = ReadDouble("Введіть початкову кількість годин (1..500): ", 1, 500);
+            double end = ReadDouble("Введіть кінцеву кількість годин (1..500): ", 1, 500);
+            double step = ReadDouble("Введіть крок табулювання (0.5..100): ", 0.5, 100);
+
+            TabulateCostTable(start, end, step);
+        }
+
+        static void TabulateCostTable(double start, double end, double step)
+        {
+            if (step <= 0)
+            {
+                Console.WriteLine("Помилка: крок має бути більшим за нуль.");
+                return;
+            }
 
             if (start > end)
             {
                 double temp = start;
                 start = end;
                 end = temp;
+                Console.WriteLine("Примітка: межі діапазону впорядковано від меншого до більшого.");
             }
 
+            const double baseGamePrice = 600.0;
             Console.WriteLine();
-            Console.WriteLine($"{"X (аргумент)",14} | {"f(X) (значення)",18}");
+            Console.WriteLine($"{"Години (X)",14} | {"Ціна/год f(X)",18}");
             Console.WriteLine(new string('-', 35));
 
             for (double x = start; x <= end + 1e-9; x += step)
             {
-                double fx = x == 0 ? 0.0 : (100.0 + 15.0 * Math.Sqrt(Math.Abs(x))) / Math.Max(1.0, Math.Abs(x));
+                double fx = CalculateCostPerHour(baseGamePrice, x);
                 Console.WriteLine($"{x,14:F2} | {fx,18:F2}");
             }
         }
 
-        static void ShowGenreActivityTable()
+        static void RunGenreTable()
         {
-            Console.WriteLine("--- Зведена таблиця за жанрами та днями ---");
+            Console.WriteLine("--- Зведена таблиця витрат за жанрами та днями ---");
+            int daysCount = ReadInt("Введіть кількість днів для звіту (1..7): ", 1, 7);
+            ShowGenreActivityTable(daysCount);
+        }
+
+        static void ShowGenreActivityTable(int daysCount)
+        {
             string[] genres = { "RPG", "Strategy", "Action", "Indie" };
-            string[] days = { "Пн", "Вт", "Ср", "Чт", "Пт" };
+            string[] allDays = { "Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Нд" };
 
             int rows = genres.Length;
-            int cols = days.Length;
+            int cols = daysCount;
 
             double[,] matrix = new double[rows, cols];
             for (int r = 0; r < rows; r++)
@@ -103,8 +143,12 @@ namespace GamesLibraly
             double[] colTotals = new double[cols];
             double grandTotal = 0.0;
 
+            Console.WriteLine();
             Console.Write($"{"Жанр",12}");
-            for (int c = 0; c < cols; c++) Console.Write($"{days[c],10}");
+            for (int c = 0; c < cols; c++)
+            {
+                Console.Write($"{allDays[c],10}");
+            }
             Console.WriteLine($"{"Разом",12}");
             Console.WriteLine(new string('-', 12 + cols * 10 + 12));
 
@@ -112,6 +156,7 @@ namespace GamesLibraly
             {
                 double rowTotal = 0.0;
                 Console.Write($"{genres[r],12}");
+
                 for (int c = 0; c < cols; c++)
                 {
                     double val = matrix[r, c];
@@ -119,13 +164,17 @@ namespace GamesLibraly
                     rowTotal += val;
                     colTotals[c] += val;
                 }
+
                 grandTotal += rowTotal;
                 Console.WriteLine($"{rowTotal,12:F2}");
             }
 
             Console.WriteLine(new string('-', 12 + cols * 10 + 12));
             Console.Write($"{"Підсумок",12}");
-            for (int c = 0; c < cols; c++) Console.Write($"{colTotals[c],10:F2}");
+            for (int c = 0; c < cols; c++)
+            {
+                Console.Write($"{colTotals[c],10:F2}");
+            }
             Console.WriteLine($"{grandTotal,12:F2}");
         }
 
