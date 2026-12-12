@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Text;
 
 namespace GamesLibraly
 {
@@ -7,184 +6,145 @@ namespace GamesLibraly
     {
         static void Main(string[] args)
         {
-            Console.OutputEncoding = Encoding.UTF8;
+            Console.OutputEncoding = System.Text.Encoding.UTF8;
             bool running = true;
 
             while (running)
             {
-                Console.WriteLine("=== Бібліотека комп'ютерних ігор ===");
-                Console.WriteLine("1 — довідка про застосунок");
-                Console.WriteLine("2 — таблиця вартості години гри (табулювання)");
-                Console.WriteLine("3 — таблиця награних годин за жанрами і днями");
-                Console.WriteLine("4 — показати всі ігри (поки не зроблено)");
-                Console.WriteLine("5 — додати гру (поки не зроблено)");
-                Console.WriteLine("0 — вихід");
-                Console.Write("Ваш вибір: ");
-
-                string choice = Console.ReadLine();
+                ShowMenu();
+                string? choice = Console.ReadLine();
                 Console.WriteLine();
 
                 switch (choice)
                 {
-                    case "1":
-                        ShowAbout();
-                        Pause();
-                        break;
-
-                    case "2":
-                        ShowCostPerHourTable();
-                        Pause();
-                        break;
-
-                    case "3":
-                        ShowGenreActivityTable();
-                        Pause();
-                        break;
-
-                    case "4":
-                    case "5":
-                        Console.WriteLine("Цей функціонал буде реалізовано в наступних лабораторних роботах.");
-                        Pause();
-                        break;
-
-                    case "0":
-                        running = false;
-                        Console.WriteLine("Роботу завершено. До побачення!");
-                        break;
-
+                    case "1": TabulateCostPerHour(); Pause(); break;
+                    case "2": ShowGenreActivityTable(); Pause(); break;
+                    case "3": ShowAbout(); Pause(); break;
+                    case "0": running = false; break;
                     default:
-                        Console.WriteLine("Помилка: такого пункту меню не існує. Спробуйте ще раз.");
+                        Console.WriteLine("Немає такого пункту.");
                         Pause();
                         break;
                 }
             }
         }
 
-        // Пауза перед очищенням екрана та поверненням у меню
+        static void ShowMenu()
+        {
+            Console.Clear();
+            Console.WriteLine("=== БІБЛІОТЕКА КОМП'ЮТЕРНИХ ІГОР (Варіант 17) ===");
+            Console.WriteLine("1 — табулювання функції (вартість / година)");
+            Console.WriteLine("2 — таблиця показників за жанрами та днями");
+            Console.WriteLine("3 — про програму");
+            Console.WriteLine("0 — вихід");
+            Console.Write("Ваш вибір: ");
+        }
+
         static void Pause()
         {
-            Console.WriteLine("\nНатисніть будь-яку клавішу для повернення в меню...");
-            Console.ReadKey(true);
-            Console.Clear();
+            Console.WriteLine();
+            Console.Write("Натисніть Enter, щоб продовжити...");
+            Console.ReadLine();
         }
 
-        // Пункт 1: Довідка про тему проєкту (Варіант 17)
         static void ShowAbout()
         {
-            Console.WriteLine("=== Довідка про наскрізний проєкт ===");
-            Console.WriteLine("Тема (варіант 17): Бібліотека комп'ютерних ігор");
-            Console.WriteLine("Сутності: Користувач, Гра (головна), Жанр (довідник).");
-            Console.WriteLine("Підсумкова величина: скільки грошей витрачено й скільки годин награно за жанрами.\n");
-            Console.WriteLine("Поля головної сутності «Гра» (8 полів):");
-            Console.WriteLine("  1. код (int) — унікальний ідентифікатор запису");
-            Console.WriteLine("  2. назва (string) — назва комп'ютерної гри");
-            Console.WriteLine("  3. студія (string) — розробник гри");
-            Console.WriteLine("  4. код жанру (int) — посилання на довідник жанрів");
-            Console.WriteLine("  5. рік виходу (int) — рік релізу гри");
-            Console.WriteLine("  6. ціна (double) — вартість придбання гри у грн");
-            Console.WriteLine("  7. годин награно (int) — загальний час у грі");
-            Console.WriteLine("  8. оцінка (int) — особистий рейтинг гри (від 1 до 10)");
+            Console.WriteLine("=== Про програму ===");
+            Console.WriteLine("Тема: Варіант 17 — Бібліотека комп'ютерних ігор.");
+            Console.WriteLine("Сутності та поля:");
+            Console.WriteLine("  1. User (Користувач): Id (int), Nickname (string), Email (string)");
+            Console.WriteLine("  2. Game (Гра — головна): Id (int), Title (string), Price (double), HoursPlayed (double), GenreId (int)");
+            Console.WriteLine("  3. Genre (Жанр — довідник): Id (int), Name (string), Description (string)");
         }
 
-        // Пункт 2: Табулювання функції (вартість однієї години гри залежно від часу проходження)
-        static void ShowCostPerHourTable()
+        static void TabulateCostPerHour()
         {
-            Console.WriteLine("=== Табулювання ефективності витрат на гру (базова ціна 1200 грн) ===");
-            Console.Write("Введіть початкову кількість годин (наприклад, 5,0): ");
-            if (!double.TryParse(Console.ReadLine(), out double from) || from <= 0)
+            Console.WriteLine("--- Табулювання функції ---");
+            double start = ReadDouble("Введіть початкове значення: ");
+            double end = ReadDouble("Введіть кінцеве значення: ");
+            double step = ReadDouble("Введіть крок табулювання (> 0): ");
+
+            if (step <= 0)
             {
-                Console.WriteLine("Помилка: потрібно ввести додатне число.");
+                Console.WriteLine("Помилка: крок має бути більшим за нуль.");
                 return;
             }
 
-            Console.Write("Введіть кінцеву кількість годин (наприклад, 25,0): ");
-            if (!double.TryParse(Console.ReadLine(), out double to) || to < from)
+            if (start > end)
             {
-                Console.WriteLine("Помилка: кінцеве значення має бути не меншим за початкове.");
-                return;
-            }
-
-            Console.Write("Введіть крок табулювання (наприклад, 2,5): ");
-            if (!double.TryParse(Console.ReadLine(), out double step) || step <= 0)
-            {
-                Console.WriteLine("Помилка: крок має бути додатним числом (більшим за нуль).");
-                return;
+                double temp = start;
+                start = end;
+                end = temp;
             }
 
             Console.WriteLine();
-            Console.WriteLine($"{"Годин у грі",14} | {"Вартість 1 год (грн)",22}");
-            Console.WriteLine(new string('-', 40));
+            Console.WriteLine($"{"X (аргумент)",14} | {"f(X) (значення)",18}");
+            Console.WriteLine(new string('-', 35));
 
-            double basePrice = 1200.0;
-            int rowsCount = 0;
-
-            for (double hours = from; hours <= to + 1e-9; hours += step)
+            for (double x = start; x <= end + 1e-9; x += step)
             {
-                double costPerHour = (basePrice / hours) + 1.5 * Math.Sqrt(hours);
-                Console.WriteLine($"{hours,14:F2} | {costPerHour,22:F2}");
-                rowsCount++;
+                double fx = x == 0 ? 0.0 : (100.0 + 15.0 * Math.Sqrt(Math.Abs(x))) / Math.Max(1.0, Math.Abs(x));
+                Console.WriteLine($"{x,14:F2} | {fx,18:F2}");
             }
-
-            Console.WriteLine(new string('-', 40));
-            Console.WriteLine($"Побудовано рядків: {rowsCount}");
         }
 
-        // Пункт 3: Таблиця з двома входами вкладеними циклами та підсумками
         static void ShowGenreActivityTable()
         {
-            Console.WriteLine("=== Таблиця награних годин за жанрами та днями тижня ===");
-            Console.Write("Введіть кількість жанрів (рядків, від 1 до 10): ");
-            if (!int.TryParse(Console.ReadLine(), out int rows) || rows <= 0 || rows > 10)
+            Console.WriteLine("--- Зведена таблиця за жанрами та днями ---");
+            string[] genres = { "RPG", "Strategy", "Action", "Indie" };
+            string[] days = { "Пн", "Вт", "Ср", "Чт", "Пт" };
+
+            int rows = genres.Length;
+            int cols = days.Length;
+
+            double[,] matrix = new double[rows, cols];
+            for (int r = 0; r < rows; r++)
             {
-                Console.WriteLine("Помилка: кількість рядків має бути цілим числом від 1 до 10.");
-                return;
-            }
-
-            Console.Write("Введіть кількість днів (стовпців, від 1 до 7): ");
-            if (!int.TryParse(Console.ReadLine(), out int cols) || cols <= 0 || cols > 7)
-            {
-                Console.WriteLine("Помилка: кількість стовпців має бути цілим числом від 1 до 7.");
-                return;
-            }
-
-            Console.WriteLine();
-
-            int[] colTotals = new int[cols];
-            int grandTotal = 0;
-
-            Console.Write($"{"Жанр \\ День",-14}");
-            for (int c = 1; c <= cols; c++)
-            {
-                Console.Write($"{"День " + c,9}");
-            }
-            Console.WriteLine($"{"Разом",10}");
-            Console.WriteLine(new string('-', 14 + cols * 9 + 10));
-
-            for (int r = 1; r <= rows; r++)
-            {
-                int rowTotal = 0;
-                Console.Write($"{"Жанр #" + r,-14}");
-
-                for (int c = 1; c <= cols; c++)
+                for (int c = 0; c < cols; c++)
                 {
-                    int hoursPlayed = (r * 2 + c) % 6 + 1;
-
-                    Console.Write($"{hoursPlayed,9}");
-                    rowTotal += hoursPlayed;
-                    colTotals[c - 1] += hoursPlayed;
+                    matrix[r, c] = Math.Round((r + 1) * 12.5 + (c + 1) * 6.0, 2);
                 }
-
-                grandTotal += rowTotal;
-                Console.WriteLine($"{rowTotal,10}");
             }
 
-            Console.WriteLine(new string('-', 14 + cols * 9 + 10));
-            Console.Write($"{"Підсумок",-14}");
-            for (int c = 0; c < cols; c++)
+            double[] colTotals = new double[cols];
+            double grandTotal = 0.0;
+
+            Console.Write($"{"Жанр",12}");
+            for (int c = 0; c < cols; c++) Console.Write($"{days[c],10}");
+            Console.WriteLine($"{"Разом",12}");
+            Console.WriteLine(new string('-', 12 + cols * 10 + 12));
+
+            for (int r = 0; r < rows; r++)
             {
-                Console.Write($"{colTotals[c],9}");
+                double rowTotal = 0.0;
+                Console.Write($"{genres[r],12}");
+                for (int c = 0; c < cols; c++)
+                {
+                    double val = matrix[r, c];
+                    Console.Write($"{val,10:F2}");
+                    rowTotal += val;
+                    colTotals[c] += val;
+                }
+                grandTotal += rowTotal;
+                Console.WriteLine($"{rowTotal,12:F2}");
             }
-            Console.WriteLine($"{grandTotal,10}");
+
+            Console.WriteLine(new string('-', 12 + cols * 10 + 12));
+            Console.Write($"{"Підсумок",12}");
+            for (int c = 0; c < cols; c++) Console.Write($"{colTotals[c],10:F2}");
+            Console.WriteLine($"{grandTotal,12:F2}");
+        }
+
+        static double ReadDouble(string prompt)
+        {
+            while (true)
+            {
+                Console.Write(prompt);
+                string? input = Console.ReadLine();
+                if (double.TryParse(input, out double value))
+                    return value;
+                Console.WriteLine("Введіть коректне числове значення.");
+            }
         }
     }
 }
