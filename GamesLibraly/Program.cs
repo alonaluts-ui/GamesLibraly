@@ -28,7 +28,7 @@ namespace GamesLibraly
                 switch (choice)
                 {
                     case "1":
-                        ShowAllGamesPlaceholder(count);
+                        PrintGamesTable(ids, titles, prices, hoursPlayed, genreIds, count);
                         Pause();
                         break;
                     case "2":
@@ -80,14 +80,47 @@ namespace GamesLibraly
             Console.WriteLine("  GenreId (int) — код жанру з довідника (1..5)");
         }
 
-        static void ShowAllGamesPlaceholder(int count)
+        static double CalculateTotalLibraryCost(double[] prices, int count)
+        {
+            if (count <= 0)
+            {
+                return 0.0;
+            }
+
+            double total = 0.0;
+            for (int i = 0; i < count; i++)
+            {
+                total += prices[i];
+            }
+            return total;
+        }
+
+        static void PrintGamesTable(
+            int[] ids,
+            string[] titles,
+            double[] prices,
+            double[] hoursPlayed,
+            int[] genreIds,
+            int count)
         {
             if (count == 0)
             {
                 Console.WriteLine("Записів поки немає.");
                 return;
             }
-            Console.WriteLine($"У сховищі вже є записів: {count}. Таблиця буде додана на наступному кроці.");
+
+            Console.WriteLine($"{"№",4}  {"Назва гри",-28} {"Ціна, грн",11} {"Години",9} {"Код жанру",11}");
+            Console.WriteLine(new string('-', 69));
+
+            for (int i = 0; i < count; i++)
+            {
+                Console.WriteLine($"{ids[i],4}  {titles[i],-28} {prices[i],11:F2} {hoursPlayed[i],9:F1} {genreIds[i],11}");
+            }
+
+            Console.WriteLine(new string('-', 69));
+            double totalCost = CalculateTotalLibraryCost(prices, count);
+            Console.WriteLine($"Записів: {count}.");
+            Console.WriteLine($"Загальна вартість бібліотеки: {totalCost:F2} грн.");
         }
 
         static void AddGame(
