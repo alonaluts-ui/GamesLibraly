@@ -21,8 +21,8 @@ namespace GamesLibraly
                 {
                     case "1": RunAddValue(values, ref count); Pause(); break;
                     case "2": RunRemoveAt(values, ref count); Pause(); break;
-                    case "3": PrintArrayTable(values, count); Pause(); break;
-                    case "4": RunMaxValue(values, count); Pause(); break;
+                    case "3": ShowStatistics(values, count); Pause(); break;
+                    case "4": PrintArrayTable(values, count); Pause(); break;
                     case "5": RunTypeReferenceDemo(values, count); Pause(); break;
                     case "6": ShowAbout(); Pause(); break;
                     case "0": running = false; break;
@@ -38,10 +38,10 @@ namespace GamesLibraly
         {
             Console.Clear();
             Console.WriteLine("=== БІБЛІОТЕКА КОМП'ЮТЕРНИХ ІГОР (Варіант 17 — Лаб. 9) ===");
-            Console.WriteLine("1 — додати значення у масив");
-            Console.WriteLine("2 — видалити елемент за номером");
-            Console.WriteLine("3 — показати масив таблицею");
-            Console.WriteLine("4 — знайти найбільше значення та його номер");
+            Console.WriteLine("1 — додати значення");
+            Console.WriteLine("2 — видалити за номером");
+            Console.WriteLine("3 — показати статистику");
+            Console.WriteLine("4 — показати масив таблицею");
             Console.WriteLine("5 — дослід: значимий параметр vs елемент масиву");
             Console.WriteLine("6 — про програму");
             Console.WriteLine("0 — вихід");
@@ -105,7 +105,7 @@ namespace GamesLibraly
 
         static void RunRemoveAt(double[] values, ref int count)
         {
-            Console.WriteLine("--- Видалення елемента за номером ---");
+            Console.WriteLine("--- Видалення за номером ---");
             if (count <= 0)
             {
                 Console.WriteLine("Масив порожній, видаляти нічого.");
@@ -114,23 +114,6 @@ namespace GamesLibraly
 
             int index = ReadInt($"Введіть номер елемента (0..{count - 1}): ", -100, 1000);
             RemoveAt(values, ref count, index);
-        }
-
-        static void PrintArrayTable(double[] values, int count)
-        {
-            Console.WriteLine("--- Вміст масиву ---");
-            if (count <= 0)
-            {
-                Console.WriteLine("Масив порожній.");
-                return;
-            }
-
-            Console.WriteLine($"{"№",6} | {"Значення",14}");
-            Console.WriteLine(new string('-', 24));
-            for (int i = 0; i < count; i++)
-            {
-                Console.WriteLine($"{i,6} | {values[i],14:F2}");
-            }
         }
 
         static void FindMaxValue(double[] values, int count, out double maxValue, out int maxIndex)
@@ -155,18 +138,62 @@ namespace GamesLibraly
             }
         }
 
-        static void RunMaxValue(double[] values, int count)
+        static void CalculateStatistics(
+            double[] values,
+            int count,
+            out double sum,
+            out double average,
+            out double maxValue,
+            out int maxIndex)
         {
-            Console.WriteLine("--- Пошук найбільшого значення ---");
-            FindMaxValue(values, count, out double maxValue, out int maxIndex);
-
-            if (maxIndex < 0)
+            sum = 0.0;
+            for (int i = 0; i < count; i++)
             {
-                Console.WriteLine("Набір порожній: найбільше значення відсутнє.");
+                sum += values[i];
+            }
+
+            average = count > 0 ? sum / count : 0.0;
+            FindMaxValue(values, count, out maxValue, out maxIndex);
+        }
+
+        static void ShowStatistics(double[] values, int count)
+        {
+            Console.WriteLine("--- Статистика по масиву ---");
+            if (count <= 0)
+            {
+                Console.WriteLine("Дані відсутні (кількість елементів = 0).");
                 return;
             }
 
-            Console.WriteLine($"Найбільше значення: {maxValue:F2} (номер елемента: {maxIndex}).");
+            CalculateStatistics(
+                values,
+                count,
+                out double sum,
+                out double average,
+                out double maxValue,
+                out int maxIndex);
+
+            Console.WriteLine($"Кількість елементів: {count}");
+            Console.WriteLine($"Сума значень: {sum:F2}");
+            Console.WriteLine($"Середнє значення: {average:F2}");
+            Console.WriteLine($"Найбільше значення: {maxValue:F2} (позиція №{maxIndex})");
+        }
+
+        static void PrintArrayTable(double[] values, int count)
+        {
+            Console.WriteLine("--- Вміст масиву ---");
+            if (count <= 0)
+            {
+                Console.WriteLine("Масив порожній.");
+                return;
+            }
+
+            Console.WriteLine($"{"№",6} | {"Значення",14}");
+            Console.WriteLine(new string('-', 24));
+            for (int i = 0; i < count; i++)
+            {
+                Console.WriteLine($"{i,6} | {values[i],14:F2}");
+            }
         }
 
         static void TryChangeInt(int number)
