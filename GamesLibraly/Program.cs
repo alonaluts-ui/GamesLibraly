@@ -36,6 +36,10 @@ namespace GamesLibraly
                         Pause();
                         break;
                     case "3":
+                        SeedSampleGames(ids, titles, prices, hoursPlayed, genreIds, ref count, ref nextId, Capacity);
+                        Pause();
+                        break;
+                    case "4":
                         ShowAbout();
                         Pause();
                         break;
@@ -56,7 +60,8 @@ namespace GamesLibraly
             Console.WriteLine("=== БІБЛІОТЕКА КОМП'ЮТЕРНИХ ІГОР (Варіант 17 — Лаб. 10) ===");
             Console.WriteLine("1 — показати всі записи");
             Console.WriteLine("2 — додати запис");
-            Console.WriteLine("3 — про програму");
+            Console.WriteLine("3 — заповнити тестовими записами (6 ігор)");
+            Console.WriteLine("4 — про програму");
             Console.WriteLine("0 — вихід");
             Console.Write("Ваш вибір: ");
         }
@@ -155,6 +160,52 @@ namespace GamesLibraly
             nextId++;
 
             Console.WriteLine($"Додано гру №{ids[count - 1]} («{titles[count - 1]}»).");
+        }
+
+        static void SeedSampleGames(
+            int[] ids,
+            string[] titles,
+            double[] prices,
+            double[] hoursPlayed,
+            int[] genreIds,
+            ref int count,
+            ref int nextId,
+            int capacity)
+        {
+            string[] sampleTitles =
+            {
+                "The Witcher 3: Wild Hunt",
+                "Cyberpunk 2077",
+                "Counter-Strike 2",
+                "Civilization VI",
+                "Hollow Knight",
+                "Baldur's Gate 3"
+            };
+            double[] samplePrices = { 599.00, 1099.00, 0.00, 849.00, 329.00, 1299.00 };
+            double[] sampleHours = { 142.5, 86.0, 415.0, 64.5, 48.0, 118.0 };
+            int[] sampleGenres = { 1, 1, 3, 2, 4, 1 };
+
+            int added = 0;
+            for (int i = 0; i < sampleTitles.Length; i++)
+            {
+                if (count >= capacity)
+                {
+                    Console.WriteLine("Сховище заповнене, частину тестових записів не додано.");
+                    break;
+                }
+
+                ids[count] = nextId;
+                titles[count] = sampleTitles[i];
+                prices[count] = samplePrices[i];
+                hoursPlayed[count] = sampleHours[i];
+                genreIds[count] = sampleGenres[i];
+
+                count++;
+                nextId++;
+                added++;
+            }
+
+            Console.WriteLine($"Додано тестових записів: {added}. Усього у бібліотеці: {count}.");
         }
 
         static string ReadText(string prompt)
